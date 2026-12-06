@@ -457,7 +457,7 @@ void ImString::insert(size_t pos, const char* str, size_t len)
 
 void ImString::insert(size_t pos, const char* str)
 {
-    if(!str)
+    if(str == nullptr)
         return;
 
     insert(pos, str, strlen(str));
@@ -649,7 +649,7 @@ bool ImStringPool::find_erase(int idx)
 
 bool ImStringPool::find_erase(const char* key)
 {
-    if(!key || Strings.Size == 0)
+    if(key == nullptr || Strings.Size == 0)
         return false;
 
     int idx = find_index(key);
@@ -702,7 +702,7 @@ bool ImStringPool::find_erase(const char* key)
 
 int ImStringPool::insert(const char* key)
 {
-    if(!key)
+    if(key == nullptr)
         return INVALID_IDX;
 
     // First check if an index exists for the specified key
@@ -732,7 +732,7 @@ int ImStringPool::insert(const char* key)
 
 int ImStringPool::find_index(const char* key) const
 {
-    if(!key || Strings.Size == 0)
+    if(key == nullptr || Strings.Size == 0)
         return INVALID_IDX;
 
     uint32_t hash = Hash::fnv1a_32(key);
