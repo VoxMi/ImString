@@ -7,6 +7,7 @@
 #ifndef IM_MIN
 #define IM_MIN(A, B)    (((A) < (B)) ? (A) : (B))
 #endif
+
 //-----------------------------------------------------------------------------
 // About ImString and ImStringPool:
 // - The primary goal is not to outperform STL (EASTL or another) strings, hash maps, string hash map in raw throughput, but to strictly adhere
@@ -140,8 +141,8 @@ struct ImString
 
     void                    append(const char* str, size_t len);
     inline void             append(const char* str)             { append(str, strlen(str)); }
-    void                    appendf(const char* fmt, ...) IM_FMTARGS(2);
-    void                    appendfv(const char* fmt, va_list args) IM_FMTLIST(2);
+    void                    appendf(const char* fmt, ...);
+    void                    appendfv(const char* fmt, va_list args);
 
     void                    insert(size_t pos, const char* str, size_t len);
     void                    insert(size_t pos, const char* str);
@@ -161,7 +162,7 @@ struct ImString
 inline bool operator==(const ImString& a, const ImString& b)    { return a.size() == b.size() && memcmp(a.data(), b.data(), a.size()) == 0; }
 inline bool operator!=(const ImString& a, const ImString& b)    { return !(a == b); }
 
-inline bool operator==(const ImString& a, const char* b)        { if(b == nullptr) return a.empty(); return memcmp(a.data(), b, a.size()) == 0 && b[a.size()] == '\0'; }
+inline bool operator==(const ImString& a, const char* b)        { if(b == nullptr) return a.empty(); const size_t b_len = strlen(b); if(a.size() != b_len) return false; return b_len == 0 || memcmp(a.data(), b, b_len) == 0; }
 inline bool operator!=(const ImString& a, const char* b)        { return !(a == b); }
 
 inline bool operator==(const char* a, const ImString& b)        { return b == a; }
@@ -196,16 +197,16 @@ struct ImStringView
     }
 };
 
-inline bool operator==(const ImStringView& a, const ImStringView& b)    { return a.size() == b.size() && memcmp(a.data(), b.data(), a.size()) == 0; }
+inline bool operator==(const ImStringView& a, const ImStringView& b)    { return a.size() == b.size() && (a.empty() || memcmp(a.data(), b.data(), a.size()) == 0); }
 inline bool operator!=(const ImStringView& a, const ImStringView& b)    { return !(a == b); }
 
-inline bool operator==(const ImStringView& a, const char* b)            { if(b == nullptr) return a.empty(); return memcmp(a.data(), b, a.size()) == 0 && b[a.size()] == '\0'; }
+inline bool operator==(const ImStringView& a, const char* b)            { if(b == nullptr) return a.empty(); const size_t b_len = strlen(b); if(a.size() != b_len) return false; return b_len == 0 || memcmp(a.data(), b, b_len) == 0; }
 inline bool operator!=(const ImStringView& a, const char* b)            { return !(a == b); }
 
 inline bool operator==(const char* a, const ImStringView& b)            { return b == a; }
 inline bool operator!=(const char* a, const ImStringView& b)            { return !(b == a); }
 
-inline bool operator==(const ImString& a, const ImStringView& b)        { return a.size() == b.size() && memcmp(a.data(), b.data(), a.size()) == 0; }
+inline bool operator==(const ImString& a, const ImStringView& b)        { return a.size() == b.size() && (a.empty() || memcmp(a.data(), b.data(), a.size()) == 0); }
 inline bool operator!=(const ImString& a, const ImStringView& b)        { return !(a == b); }
 
 inline bool operator==(const ImStringView& a, const ImString& b)        { return b == a; }

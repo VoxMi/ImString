@@ -279,7 +279,8 @@ void ImString::clear()
     }
     else
     {
-        Heap.Data[0] = '\0';
+        if(Heap.Data != nullptr)
+            Heap.Data[0] = '\0';
         Heap.Size = 0;
     }
 }
